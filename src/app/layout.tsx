@@ -2,8 +2,10 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Gemini Template - Tom Naberink',
-  description: 'Een template om te werken met Gemini AI - Gemaakt door Tom Naberink',
+  title: "Isa's Lees- & Rekenavontuur",
+  description: 'Een speelse leer-app voor Isa om lezen en rekenen te oefenen',
+  viewport: 'width=device-width, initial-scale=1, user-scalable=no',
+  themeColor: '#ff69b4',
 }
 
 export default function RootLayout({
@@ -13,9 +15,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="nl">
-      <body className="bg-gray-100 min-h-screen" suppressHydrationWarning={true}>
+      <head>
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-title" content="Isa's Avontuur" />
+        <link rel="apple-touch-icon" href="/icon-192x192.png" />
+      </head>
+      <body suppressHydrationWarning={true}>
         {children}
       </body>
     </html>
   )
-} 
+}

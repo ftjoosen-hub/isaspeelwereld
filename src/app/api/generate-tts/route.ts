@@ -4,60 +4,40 @@ import { NextRequest, NextResponse } from 'next/server'
 // Initialize Gemini AI client
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '')
 
-// Available voice options with descriptions
-const GEMINI_VOICES = [
-  { name: 'Zephyr', style: 'Bright' },
-  { name: 'Puck', style: 'Upbeat' },
-  { name: 'Charon', style: 'Informative' },
-  { name: 'Kore', style: 'Firm' },
-  { name: 'Fenrir', style: 'Excitable' },
-  { name: 'Leda', style: 'Youthful' },
-  { name: 'Orus', style: 'Firm' },
-  { name: 'Aoede', style: 'Breezy' },
-  { name: 'Callirrhoe', style: 'Easy-going' },
-  { name: 'Autonoe', style: 'Bright' },
-  { name: 'Enceladus', style: 'Breathy' },
-  { name: 'Iapetus', style: 'Clear' },
-  { name: 'Umbriel', style: 'Easy-going' },
-  { name: 'Algieba', style: 'Smooth' },
-  { name: 'Despina', style: 'Smooth' },
-  { name: 'Erinome', style: 'Clear' },
-  { name: 'Algenib', style: 'Gravelly' },
-  { name: 'Rasalgethi', style: 'Informative' },
-  { name: 'Laomedeia', style: 'Upbeat' },
-  { name: 'Achernar', style: 'Soft' },
-  { name: 'Alnilam', style: 'Firm' },
-  { name: 'Schedar', style: 'Even' },
-  { name: 'Gacrux', style: 'Mature' },
-  { name: 'Pulcherrima', style: 'Forward' },
-  { name: 'Achird', style: 'Friendly' },
-  { name: 'Zubenelgenubi', style: 'Casual' },
-  { name: 'Vindemiatrix', style: 'Gentle' },
-  { name: 'Sadachbia', style: 'Lively' },
-  { name: 'Sadaltager', style: 'Knowledgeable' },
-  { name: 'Sulafat', style: 'Warm' }
+// Kindvriendelijke stemmen - selectie van zachte, vriendelijke vrouwenstemmen
+const CHILD_FRIENDLY_VOICES = [
+  { name: 'Aoede', style: 'Breezy', description: 'Luchtig en vriendelijk' },
+  { name: 'Callirrhoe', style: 'Easy-going', description: 'Rustig en ontspannen' },
+  { name: 'Leda', style: 'Youthful', description: 'Jeugdig en vrolijk' },
+  { name: 'Vindemiatrix', style: 'Gentle', description: 'Zacht en lief' },
+  { name: 'Achernar', style: 'Soft', description: 'Zacht en kalm' },
+  { name: 'Sulafat', style: 'Warm', description: 'Warm en hartelijk' }
+]
+
+// Emotie stijlen aangepast voor kinderen
+const CHILD_EMOTION_STYLES = [
+  { name: 'Vriendelijk', prompt: 'Spreek dit uit op een lieve, vriendelijke manier zoals een juf: ' },
+  { name: 'Enthousiast', prompt: 'Spreek dit uit met vrolijke energie zoals bij een spelletje: ' },
+  { name: 'Kalm', prompt: 'Spreek dit uit op een rustige, geruststellende manier: ' },
+  { name: 'Bemoedigend', prompt: 'Spreek dit uit op een bemoedigende, ondersteunende manier: ' },
+  { name: 'Blij', prompt: 'Spreek dit uit op een blije, vrolijke manier: ' }
 ]
 
 // Helper function to validate voice name
-function isValidVoice(voiceName: string): boolean {
-  return GEMINI_VOICES.some(voice => voice.name === voiceName)
+function isValidChildVoice(voiceName: string): boolean {
+  return CHILD_FRIENDLY_VOICES.some(voice => voice.name === voiceName)
 }
 
-// Helper function to apply style prompting
-function applyStylePrompt(text: string, style?: string): string {
+// Helper function to apply child-friendly style prompting
+function applyChildStylePrompt(text: string, style?: string): string {
   if (!style) return text
   
   const stylePrompts = {
-    'happy': 'Say cheerfully and with enthusiasm:',
-    'sad': 'Say in a somber, melancholic tone:',
-    'excited': 'Say with great excitement and energy:',
-    'calm': 'Say in a calm, peaceful manner:',
-    'serious': 'Say in a serious, professional tone:',
-    'whisper': 'Say in a soft whisper:',
-    'dramatic': 'Say dramatically with emphasis:',
-    'friendly': 'Say in a warm, friendly manner:',
-    'formal': 'Say in a formal, business-like tone:',
-    'casual': 'Say in a relaxed, casual way:'
+    'Vriendelijk': 'Spreek dit uit op een lieve, vriendelijke manier zoals een juf: ',
+    'Enthousiast': 'Spreek dit uit met vrolijke energie zoals bij een spelletje: ',
+    'Kalm': 'Spreek dit uit op een rustige, geruststellende manier: ',
+    'Bemoedigend': 'Spreek dit uit op een bemoedigende, ondersteunende manier: ',
+    'Blij': 'Spreek dit uit op een blije, vrolijke manier: '
   }
   
   const prompt = stylePrompts[style as keyof typeof stylePrompts]
@@ -106,8 +86,8 @@ export async function POST(request: NextRequest) {
       console.error('GEMINI_API_KEY not found in environment variables')
       return NextResponse.json(
         { 
-          error: 'API configuratie ontbreekt. Check Environment Variables.',
-          hint: 'Voeg GEMINI_API_KEY toe aan je environment variables'
+          error: 'TTS service niet beschikbaar. Vraag een volwassene om hulp.',
+          hint: 'API key ontbreekt'
         }, 
         { status: 500 }
       )
@@ -115,107 +95,69 @@ export async function POST(request: NextRequest) {
 
     // Parse request data
     const body = await request.json()
-    console.log('TTS request received:', { 
+    console.log('Child TTS request received:', { 
       textLength: body.text?.length, 
       voiceName: body.voiceName,
       style: body.style,
-      multiSpeaker: body.multiSpeaker
+      speed: body.speed
     })
     
     const { 
       text, 
-      voiceName = 'Kore', 
-      style, 
-      multiSpeaker = false,
-      speakers 
+      voiceName = 'Aoede', // Standaard kindvriendelijke stem
+      style = 'Vriendelijk',
+      speed = 0.9 // Iets langzamer voor kinderen
     } = body
 
     // Input validation
     if (!text || typeof text !== 'string') {
       return NextResponse.json(
-        { error: 'Tekst is vereist en moet een string zijn' },
+        { error: 'Er is geen tekst om voor te lezen' },
         { status: 400 }
       )
     }
 
-    if (text.length > 32000) {
+    if (text.length > 1000) { // Kortere limiet voor kinderen
       return NextResponse.json(
-        { error: 'Tekst mag maximaal 32.000 karakters bevatten' },
+        { error: 'De tekst is te lang. Probeer een kortere tekst.' },
         { status: 400 }
       )
     }
 
-    if (!isValidVoice(voiceName)) {
-      return NextResponse.json(
-        { error: `Ongeldige stem: ${voiceName}. Gebruik een van de beschikbare Gemini stemmen.` },
-        { status: 400 }
-      )
-    }
+    // Gebruik standaard kindvriendelijke stem als ongeldige stem wordt opgegeven
+    const finalVoiceName = isValidChildVoice(voiceName) ? voiceName : 'Aoede'
 
-    // Use direct REST API call for TTS since SDK doesn't support TTS yet
+    // Use direct REST API call for TTS
     const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${process.env.GEMINI_API_KEY}`
     
-    // Apply style to text if provided
-    const styledText = applyStylePrompt(text, style)
+    // Apply child-friendly style to text
+    const styledText = applyChildStylePrompt(text, style)
 
-    let requestBody: any = {
+    // Maak tekst nog kindvriendelijker
+    const childFriendlyText = styledText
+      .replace(/\b(Isa)\b/g, 'Iesa') // Betere uitspraak
+      .replace(/\b(API|TTS|AI)\b/g, '') // Technische termen weghalen
+      .replace(/[!]{2,}/g, '!') // Meerdere uitroeptekens naar één
+      .trim()
+
+    const requestBody = {
       contents: [{ 
         role: 'user',
-        parts: [{ text: styledText }] 
+        parts: [{ text: childFriendlyText }] 
       }],
       generationConfig: {
-        responseModalities: ['AUDIO']
-      }
-    }
-
-    if (multiSpeaker && speakers && speakers.length > 0) {
-      // Multi-speaker TTS
-      console.log('Generating multi-speaker audio...')
-      
-      // Validate speakers
-      if (speakers.length > 2) {
-        return NextResponse.json(
-          { error: 'Maximaal 2 sprekers worden ondersteund' },
-          { status: 400 }
-        )
-      }
-
-      for (const speaker of speakers) {
-        if (!isValidVoice(speaker.voiceName)) {
-          return NextResponse.json(
-            { error: `Ongeldige stem voor spreker ${speaker.name}: ${speaker.voiceName}` },
-            { status: 400 }
-          )
-        }
-      }
-
-      // Create speaker voice configs
-      const speakerVoiceConfigs = speakers.map((speaker: any) => ({
-        speaker: speaker.name,
-        voiceConfig: {
-          prebuiltVoiceConfig: {
-            voiceName: speaker.voiceName
-          }
-        }
-      }))
-
-      requestBody.generationConfig.speechConfig = {
-        multiSpeakerVoiceConfig: {
-          speakerVoiceConfigs: speakerVoiceConfigs
-        }
-      }
-    } else {
-      // Single-speaker TTS
-      console.log('Generating single-speaker audio...')
-      
-      requestBody.generationConfig.speechConfig = {
-        voiceConfig: {
-          prebuiltVoiceConfig: {
-            voiceName: voiceName
+        responseModalities: ['AUDIO'],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: {
+              voiceName: finalVoiceName
+            }
           }
         }
       }
     }
+
+    console.log('Generating child-friendly TTS with voice:', finalVoiceName)
 
     // Make REST API call
     const response = await fetch(apiUrl, {
@@ -229,7 +171,7 @@ export async function POST(request: NextRequest) {
     if (!response.ok) {
       const error = await response.text()
       console.error('Gemini TTS API error:', error)
-      throw new Error(`API call failed: ${response.status} ${error}`)
+      throw new Error(`TTS service tijdelijk niet beschikbaar`)
     }
 
     const result = await response.json()
@@ -240,23 +182,23 @@ export async function POST(request: NextRequest) {
     if (!audioData) {
       console.error('No audio data received from Gemini TTS')
       return NextResponse.json(
-        { error: 'Geen audio data ontvangen van Gemini TTS' },
+        { error: 'Kon geen geluid maken. Probeer het nog eens.' },
         { status: 500 }
       )
     }
 
-    console.log('TTS generation successful, audio data length:', audioData.length)
+    console.log('Child TTS generation successful, audio data length:', audioData.length)
 
     // Convert base64 to buffer (this is likely PCM data)
     const pcmBuffer = Buffer.from(audioData, 'base64')
     
-    // Convert PCM to proper WAV format
-    const wavBuffer = createWAVBuffer(pcmBuffer, 24000, 1, 16)
+    // Convert PCM to proper WAV format with slower sample rate for children
+    const wavBuffer = createWAVBuffer(pcmBuffer, 22050, 1, 16) // Slightly lower sample rate
     
-    console.log('WAV conversion completed:', {
+    console.log('Child-friendly WAV conversion completed:', {
       originalSize: pcmBuffer.length,
       wavSize: wavBuffer.length,
-      hasWavHeader: wavBuffer.toString('ascii', 0, 4) === 'RIFF'
+      sampleRate: '22050Hz (child-friendly)'
     })
 
     // Return proper WAV file
@@ -272,14 +214,14 @@ export async function POST(request: NextRequest) {
     })
 
   } catch (error: any) {
-    console.error('TTS API error:', error)
+    console.error('Child TTS API error:', error)
     
-    // Handle specific Gemini API errors
+    // Handle specific errors with child-friendly messages
     if (error.message?.includes('quota')) {
       return NextResponse.json(
         { 
-          error: 'API quota bereikt. Probeer het later opnieuw.',
-          details: 'Rate limit exceeded'
+          error: 'Het voorlezen werkt nu even niet. Probeer het later nog eens.',
+          details: 'API quota bereikt'
         },
         { status: 429 }
       )
@@ -288,8 +230,8 @@ export async function POST(request: NextRequest) {
     if (error.message?.includes('not supported')) {
       return NextResponse.json(
         { 
-          error: 'TTS functionaliteit is momenteel niet beschikbaar.',
-          details: error.message
+          error: 'Het voorlezen werkt nu even niet. Lees de tekst zelf!',
+          details: 'TTS niet ondersteund'
         },
         { status: 503 }
       )
@@ -299,7 +241,7 @@ export async function POST(request: NextRequest) {
     
     return NextResponse.json(
       { 
-        error: 'Er is een fout opgetreden bij het genereren van audio',
+        error: 'Het voorlezen werkt nu even niet. Probeer het nog eens.',
         details: errorMessage,
         timestamp: new Date().toISOString()
       },
@@ -308,28 +250,15 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// Export available voices for frontend use
+// Export available child-friendly voices for frontend use
 export async function GET() {
   return NextResponse.json({
-    voices: GEMINI_VOICES,
-    styles: [
-      'happy',
-      'sad', 
-      'excited',
-      'calm',
-      'serious',
-      'whisper',
-      'dramatic',
-      'friendly',
-      'formal',
-      'casual'
-    ],
-    maxTextLength: 32000,
-    supportedLanguages: [
-      'nl-NL', 'en-US', 'de-DE', 'fr-FR', 'es-ES', 'it-IT', 
-      'pt-BR', 'ja-JP', 'ko-KR', 'zh-CN', 'ar-EG', 'hi-IN',
-      'id-ID', 'ru-RU', 'th-TH', 'tr-TR', 'vi-VN', 'uk-UA',
-      'pl-PL', 'ro-RO', 'bn-BD', 'mr-IN', 'ta-IN', 'te-IN'
-    ]
+    voices: CHILD_FRIENDLY_VOICES,
+    emotions: CHILD_EMOTION_STYLES,
+    maxTextLength: 1000, // Kortere limiet voor kinderen
+    defaultVoice: 'Aoede',
+    defaultEmotion: 'Vriendelijk',
+    supportedLanguages: ['nl-NL'],
+    childFriendly: true
   })
-} 
+}
