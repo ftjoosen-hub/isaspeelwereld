@@ -68,14 +68,22 @@ export default function MathGame({ world, level, onNavigate }: MathGameProps) {
       const a = Math.floor(Math.random() * (maxNum / 2)) + 1
       const b = Math.floor(Math.random() * (maxNum - a)) + 1
       const correct = a + b
+      const wrongAnswers = [
+        Math.max(0, correct - 1),
+        correct + 1,
+        Math.max(0, correct - 2)
+      ].filter(ans => ans !== correct).slice(0, 2)
+      
+      const allOptions = [correct, ...wrongAnswers].sort(() => Math.random() - 0.5)
+      const correctIndex = allOptions.indexOf(correct)
       
       questions.push({
         type: 'addition',
         question: `${a} + ${b} = ?`,
         a: a,
         b: b,
-        options: [correct, correct + 1, correct - 1, correct + 2].sort(() => Math.random() - 0.5),
-        correct: 0 // Na shuffle wordt correct antwoord op index 0 gezet
+        options: allOptions,
+        correct: correctIndex
       })
     }
     return questions
@@ -87,14 +95,22 @@ export default function MathGame({ world, level, onNavigate }: MathGameProps) {
       const a = Math.floor(Math.random() * maxNum) + 5
       const b = Math.floor(Math.random() * a) + 1
       const correct = a - b
+      const wrongAnswers = [
+        Math.max(0, correct - 1),
+        correct + 1,
+        Math.max(0, correct + 2)
+      ].filter(ans => ans !== correct).slice(0, 2)
+      
+      const allOptions = [correct, ...wrongAnswers].sort(() => Math.random() - 0.5)
+      const correctIndex = allOptions.indexOf(correct)
       
       questions.push({
         type: 'subtraction',
         question: `${a} - ${b} = ?`,
         a: a,
         b: b,
-        options: [correct, correct + 1, correct - 1, Math.max(0, correct + 2)].sort(() => Math.random() - 0.5),
-        correct: 0
+        options: allOptions,
+        correct: correctIndex
       })
     }
     return questions
@@ -106,13 +122,16 @@ export default function MathGame({ world, level, onNavigate }: MathGameProps) {
       const start = Math.floor(Math.random() * (maxNum - 5)) + 1
       const sequence = [start, start + 1, start + 2, '?', start + 4]
       const correct = start + 3
+      const wrongAnswers = [correct - 1, correct + 1, correct + 2].filter(ans => ans !== correct).slice(0, 2)
+      const allOptions = [correct, ...wrongAnswers].sort(() => Math.random() - 0.5)
+      const correctIndex = allOptions.indexOf(correct)
       
       questions.push({
         type: 'sequence',
         question: 'Welk getal hoort op de plek van het vraagteken?',
         sequence: sequence,
-        options: [correct, correct + 1, correct - 1, correct + 2].sort(() => Math.random() - 0.5),
-        correct: 0
+        options: allOptions,
+        correct: correctIndex
       })
     }
     return questions
@@ -140,15 +159,7 @@ export default function MathGame({ world, level, onNavigate }: MathGameProps) {
   const [questions, setQuestions] = useState(generateQuestions())
 
   useEffect(() => {
-    const newQuestions = generateQuestions()
-    // Zorg ervoor dat correct antwoord altijd op index 0 staat voor makkelijkere verwerking
-    newQuestions.forEach(q => {
-      if (q.options) {
-        const correctAnswer = q.options[0]
-        q.options = q.options.sort(() => Math.random() - 0.5)
-        q.correct = q.options.indexOf(correctAnswer)
-      }
-    })
+    const newQuestions = generateQuestions() // Correct index wordt al in elke generator functie bepaald
     setQuestions(newQuestions)
     setCurrentQuestion(0)
     setScore(0)
@@ -224,9 +235,8 @@ export default function MathGame({ world, level, onNavigate }: MathGameProps) {
           <TTSButton 
             text={`Fantastisch gerekend Isa! Je hebt ${score} van de ${questions.length} sommen goed gemaakt en ${stars} sterren verdiend!`}
             className="touch-button btn-green mb-6"
-            autoPlay={true}
           >
-            🔊 Luister naar je resultaat
+            💬 Lees je resultaat
           </TTSButton>
 
           <div className="flex gap-4 justify-center">
@@ -313,7 +323,7 @@ export default function MathGame({ world, level, onNavigate }: MathGameProps) {
                 text={currentQ.question}
                 className="touch-button btn-blue"
               >
-                🔊 Luister naar de vraag
+                💬 Lees de vraag
               </TTSButton>
             </div>
 
@@ -481,9 +491,8 @@ export default function MathGame({ world, level, onNavigate }: MathGameProps) {
                 <TTSButton 
                   text={feedback}
                   className="touch-button btn-yellow"
-                  autoPlay={true}
                 >
-                  🔊 {feedback}
+                  💬 {feedback}
                 </TTSButton>
               </div>
             )}

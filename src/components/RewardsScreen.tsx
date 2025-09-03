@@ -88,7 +88,7 @@ export default function RewardsScreen({ onNavigate }: RewardsScreenProps) {
           text="Welkom bij je beloningen! Hier kun je stickers, puzzels en kleurplaten kopen met je verdiende muntjes!"
           className="touch-button btn-pink"
         >
-          🔊 Uitleg
+         💬 Lees uitleg
         </TTSButton>
       </div>
 

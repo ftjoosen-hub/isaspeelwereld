@@ -45,7 +45,7 @@ export default function MainMenu({ onNavigate }: MainMenuProps) {
             text={welcomeText}
             className="touch-button btn-pink mb-4"
           >
-            🔊 Luister naar welkomst
+            💬 Lees welkomst
           </TTSButton>
           <button
             onClick={() => setShowWelcome(false)}
@@ -99,7 +99,7 @@ export default function MainMenu({ onNavigate }: MainMenuProps) {
                 text="Ga naar de avonturenkaart om magische werelden te ontdekken!"
                 className="touch-button btn-blue mb-4 w-full"
               >
-                🔊 Luister
+                💬 Lees meer
               </TTSButton>
               <button
                 onClick={() => onNavigate('map')}
@@ -122,7 +122,7 @@ export default function MainMenu({ onNavigate }: MainMenuProps) {
                 text="Bekijk al je verdiende stickers, kleurplaten en puzzels!"
                 className="touch-button btn-pink mb-4 w-full"
               >
-                🔊 Luister
+                💬 Lees meer
               </TTSButton>
               <button
                 onClick={() => onNavigate('rewards')}
@@ -145,7 +145,7 @@ export default function MainMenu({ onNavigate }: MainMenuProps) {
                 text="Pas de app aan zoals jij het leuk vindt!"
                 className="touch-button btn-purple mb-4 w-full"
               >
-                🔊 Luister
+               💬 Lees meer
               </TTSButton>
               <button
                 onClick={() => onNavigate('settings')}

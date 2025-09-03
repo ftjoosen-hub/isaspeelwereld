@@ -98,21 +98,28 @@ export default function ReadingGame({ world, level, onNavigate }: ReadingGamePro
   }
 
   const generateWordQuestions = () => {
-    return content.words.slice(0, 5).map(word => ({
-      type: 'word',
-      word: word,
-      question: `Welk plaatje hoort bij "${word}"?`,
-      options: [word, 'anders1', 'anders2'],
-      correct: 0
-    }))
+    return content.words.slice(0, 5).map((word, index) => {
+      const correctAnswer = word
+      const wrongAnswers = content.words.filter(w => w !== word).slice(0, 2)
+      const allOptions = [correctAnswer, ...wrongAnswers].sort(() => Math.random() - 0.5)
+      const correctIndex = allOptions.indexOf(correctAnswer)
+      
+      return {
+        type: 'word',
+        word: word,
+        question: `Welk plaatje hoort bij "${word}"?`,
+        options: allOptions,
+        correct: correctIndex
+      }
+    })
   }
 
   const generateSentenceQuestions = () => {
-    return content.sentences.slice(0, 3).map(sentence => ({
+    return content.sentences.slice(0, 3).map((sentence, index) => ({
       type: 'sentence',
       sentence: sentence,
       question: 'Welk plaatje hoort bij deze zin?',
-      options: ['correct', 'fout1', 'fout2'],
+      options: ['Juist plaatje', 'Fout plaatje 1', 'Fout plaatje 2'],
       correct: 0
     }))
   }
@@ -120,7 +127,8 @@ export default function ReadingGame({ world, level, onNavigate }: ReadingGamePro
   const [questions, setQuestions] = useState(generateQuestions())
 
   useEffect(() => {
-    setQuestions(generateQuestions())
+    const newQuestions = generateQuestions()
+    setQuestions(newQuestions)
     setCurrentQuestion(0)
     setScore(0)
     setGameComplete(false)
@@ -182,7 +190,6 @@ export default function ReadingGame({ world, level, onNavigate }: ReadingGamePro
           <TTSButton 
             text={`Geweldig gedaan Isa! Je hebt ${score} van de ${questions.length} vragen goed beantwoord en ${stars} sterren verdiend!`}
             className="touch-button btn-green mb-6"
-            autoPlay={true}
           >
             🔊 Luister naar je resultaat
           </TTSButton>
@@ -278,7 +285,7 @@ export default function ReadingGame({ world, level, onNavigate }: ReadingGamePro
                 text={currentQ.question || currentQ.text || ''}
                 className="touch-button btn-blue"
               >
-                🔊 Luister naar de vraag
+                💬 Lees de vraag
               </TTSButton>
             </div>
 
@@ -353,9 +360,8 @@ export default function ReadingGame({ world, level, onNavigate }: ReadingGamePro
                 <TTSButton 
                   text={feedback}
                   className="touch-button btn-yellow"
-                  autoPlay={true}
                 >
-                  🔊 {feedback}
+                  💬 {feedback}
                 </TTSButton>
               </div>
             )}

@@ -57,7 +57,7 @@ export default function SettingsScreen({ onNavigate }: SettingsScreenProps) {
           text="Hier kun je de app aanpassen zoals jij het leuk vindt! Je kunt geluid aan of uit zetten en kiezen wat je wilt oefenen."
           className="touch-button btn-purple"
         >
-          🔊 Uitleg
+         💬 Lees uitleg
         </TTSButton>
       </div>
 
@@ -270,7 +270,7 @@ export default function SettingsScreen({ onNavigate }: SettingsScreenProps) {
               text="Weet je zeker dat je opnieuw wilt beginnen? Dan verlies je al je sterren, muntjes en beloningen!"
               className="touch-button btn-blue mb-6"
             >
-              🔊 Luister
+           💬 Lees waarschuwing
             </TTSButton>
             
             <div className="flex gap-4">
@@ -293,3 +293,5 @@ export default function SettingsScreen({ onNavigate }: SettingsScreenProps) {
     </div>
   )
 }
+
+export default SettingsScreen

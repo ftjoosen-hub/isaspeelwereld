@@ -106,7 +106,7 @@ export default function AdventureMap({ onNavigate, onStartGame }: AdventureMapPr
           text="Kies een magische wereld om je avontuur te beginnen! Elke wereld heeft 5 spannende levels."
           className="touch-button btn-blue"
         >
-          🔊 Uitleg
+         💬 Lees uitleg
         </TTSButton>
       </div>
 
@@ -176,7 +176,7 @@ export default function AdventureMap({ onNavigate, onStartGame }: AdventureMapPr
                     text={`Welkom in ${world.name}! ${world.description} Kies lezen of rekenen om te beginnen.`}
                     className="touch-button btn-blue w-full"
                   >
-                    🔊 Luister
+                   💬 Lees meer
                   </TTSButton>
                   
                   <div className="flex gap-2">
